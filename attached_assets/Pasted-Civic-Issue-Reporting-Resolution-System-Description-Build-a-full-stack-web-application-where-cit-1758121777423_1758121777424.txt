@@ -1,0 +1,131 @@
+Civic Issue Reporting & Resolution System
+
+Description:
+Build a full-stack web application where citizens can report civic issues like potholes, garbage, sewage, and streetlight problems. The app should include user authentication, complaint submission with multimedia evidence (photo, video, audio, text), multilingual support, geolocation, and category selection. An admin dashboard will allow municipal staff to manage complaints, update their status, and track resolution.
+
+Core Features:
+
+User Authentication:
+
+Signup/login with email and password
+
+Users have a profile with name, email, points
+
+Complaint Submission:
+
+Citizens can submit a complaint with:
+
+Text description
+
+Photo upload
+
+Video upload
+
+Audio recording/upload (multilingual)
+
+Capture location automatically using browser geolocation API
+
+Store complaints in database with fields:
+{userId, description, category, coords, mediaFiles [photo/video/audio], transcript, translatedText, status, priority, createdAt}
+
+Multilingual Audio Support:
+
+When a user records or uploads an audio complaint, the system should:
+
+Transcribe the audio into text using Speech-to-Text
+
+Detect the language automatically
+
+Translate the text into English for admin review
+
+Store both the original audio and the transcribed/translated text
+
+Duplicate Complaint Detection (New Feature):
+
+When a new complaint is submitted:
+
+Check for existing complaints within 100 meters of the location.
+
+Compare category and description similarity.
+
+If a duplicate is found:
+
+Do not create a new complaint.
+
+Add the user as a supporter of the existing complaint.
+
+Increment a supportCount field.
+
+Store the user’s ID in a supporters[] array.
+
+Notify the user: “This issue is already reported. Your support has been added.”
+
+On the admin dashboard: show supportCount for each complaint to help prioritize high-demand issues.
+
+Admin Dashboard:
+
+View all complaints in a sortable/filterable table
+
+Display complaint media (photos, videos, audio player, text)
+
+Show original transcript + translated text for audio submissions
+
+Filter by status (Pending, In Progress, Resolved)
+
+Ability to update complaint status
+
+Assign/update complaint priority
+
+Map View:
+
+Interactive map with markers showing complaint locations
+
+Click marker to view complaint details (category, status, media, description, translated text)
+
+AI / Automation:
+
+Automatically suggest complaint category from uploaded text/media
+
+Assign initial priority automatically based on category and keywords (e.g., Sewage = High, Pothole = Medium, Garbage = Low)
+
+Gamification:
+
+Each valid submission gives the user points
+
+Bonus points when their complaint is resolved
+
+Leaderboard page showing top contributors by points
+
+Notifications:
+
+When complaint status changes, notify the user (simple in-app notifications)
+
+Analytics:
+
+Admin dashboard should show analytics (e.g., most common issue type, issues per ward/area, average resolution time)
+
+Heatmap of issues on the map view
+
+Tech Requirements:
+
+Full-stack app with database (users, complaints, notifications)
+
+Support for multimedia uploads (photo, video, audio)
+
+Speech-to-Text integration for multilingual audio transcription
+
+Translation API integration (auto-detect and translate into English)
+
+Duplicate complaint detection and supporter count system
+
+Authentication
+
+Deployed and live with a public URL
+
+Responsive UI (mobile + desktop)
+
+Stretch/Future Goals:
+
+Integration with WhatsApp/SMS bot for complaint submission
+
+Integration with municipal APIs
