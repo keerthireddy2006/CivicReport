@@ -2,6 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
+import type { Notification } from "@shared/schema";
 
 interface NavigationProps {
   activeTab?: string;
@@ -11,12 +12,12 @@ export default function Navigation({ activeTab }: NavigationProps) {
   const { user } = useAuth();
   const [location] = useLocation();
   
-  const { data: notifications = [] } = useQuery({
+  const { data: notifications = [] } = useQuery<Notification[]>({
     queryKey: ["/api/notifications"],
     enabled: !!user,
   });
 
-  const unreadCount = notifications.filter((n: any) => !n.isRead).length;
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const navItems = [
     { key: 'dashboard', path: '/', label: 'Dashboard', icon: 'fa-home' },

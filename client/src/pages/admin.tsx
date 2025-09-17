@@ -7,6 +7,15 @@ import AdminTable from "@/components/admin-table";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { ComplaintWithUser } from "@shared/schema";
+
+type AdminStats = {
+  totalReports: number;
+  pendingReports: number;
+  inProgressReports: number;
+  resolvedReports: number;
+  avgResolutionTime: number;
+};
 
 export default function Admin() {
   const { toast } = useToast();
@@ -33,17 +42,17 @@ export default function Admin() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
-  const { data: adminStats } = useQuery({
+  const { data: adminStats } = useQuery<AdminStats>({
     queryKey: ["/api/admin/stats"],
     enabled: !!isAuthenticated,
   });
 
-  const { data: complaints = [], isLoading: complaintsLoading } = useQuery({
+  const { data: complaints = [], isLoading: complaintsLoading } = useQuery<ComplaintWithUser[]>({
     queryKey: ["/api/complaints"],
     enabled: !!isAuthenticated,
   });
 
-  const filteredComplaints = complaints.filter((complaint: any) => {
+  const filteredComplaints = complaints.filter((complaint) => {
     // Search filter
     if (search && !complaint.title.toLowerCase().includes(search.toLowerCase()) && 
         !complaint.description.toLowerCase().includes(search.toLowerCase())) {
@@ -110,7 +119,7 @@ export default function Admin() {
                 <div className="ml-4">
                   <p className="text-sm text-muted-foreground">Pending</p>
                   <p className="text-2xl font-bold text-red-600" data-testid="text-pending-reports">
-                    {adminStats?.pendingReports || complaints.filter((c: any) => c.status === 'pending').length}
+                    {adminStats?.pendingReports || complaints.filter((c) => c.status === 'pending').length}
                   </p>
                 </div>
               </div>
@@ -126,7 +135,7 @@ export default function Admin() {
                 <div className="ml-4">
                   <p className="text-sm text-muted-foreground">In Progress</p>
                   <p className="text-2xl font-bold text-yellow-600" data-testid="text-progress-reports">
-                    {adminStats?.inProgressReports || complaints.filter((c: any) => c.status === 'in_progress').length}
+                    {adminStats?.inProgressReports || complaints.filter((c) => c.status === 'in_progress').length}
                   </p>
                 </div>
               </div>
@@ -142,7 +151,7 @@ export default function Admin() {
                 <div className="ml-4">
                   <p className="text-sm text-muted-foreground">Resolved</p>
                   <p className="text-2xl font-bold text-green-600" data-testid="text-resolved-reports">
-                    {adminStats?.resolvedReports || complaints.filter((c: any) => c.status === 'resolved').length}
+                    {adminStats?.resolvedReports || complaints.filter((c) => c.status === 'resolved').length}
                   </p>
                 </div>
               </div>

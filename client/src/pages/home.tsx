@@ -5,6 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import Navigation from "@/components/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import type { User, ComplaintWithUser } from "@shared/schema";
+
+type UserStats = {
+  totalReports: number;
+  resolvedReports: number;
+  rank?: number;
+};
 
 export default function Home() {
   const { toast } = useToast();
@@ -25,17 +32,17 @@ export default function Home() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
-  const { data: userStats } = useQuery({
+  const { data: userStats } = useQuery<UserStats>({
     queryKey: ["/api/users", user?.id, "stats"],
     enabled: !!user?.id,
   });
 
-  const { data: userComplaints } = useQuery({
+  const { data: userComplaints } = useQuery<ComplaintWithUser[]>({
     queryKey: ["/api/complaints"],
     enabled: !!user?.id,
   });
 
-  const { data: leaderboard } = useQuery({
+  const { data: leaderboard } = useQuery<User[]>({
     queryKey: ["/api/users/leaderboard"],
   });
 
@@ -50,7 +57,7 @@ export default function Home() {
     );
   }
 
-  const recentComplaints = userComplaints?.filter((c: any) => c.userId === user?.id)?.slice(0, 3) || [];
+  const recentComplaints = userComplaints?.filter((c) => c.userId === user?.id)?.slice(0, 3) || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -140,7 +147,7 @@ export default function Home() {
                 {recentComplaints.length === 0 ? (
                   <p className="text-muted-foreground text-sm">No reports yet. Start by reporting an issue!</p>
                 ) : (
-                  recentComplaints.map((complaint: any) => (
+                  recentComplaints.map((complaint) => (
                     <div key={complaint.id} className="flex items-start space-x-3 p-3 bg-muted/50 rounded-md">
                       <div className="flex-shrink-0">
                         <div className="w-10 h-10 bg-primary/10 rounded-md flex items-center justify-center">
@@ -150,10 +157,10 @@ export default function Home() {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-foreground">{complaint.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          Reported {new Date(complaint.createdAt).toLocaleDateString()} • {complaint.supportCount} supporters
+                          Reported {complaint.createdAt ? new Date(complaint.createdAt).toLocaleDateString() : 'Unknown date'} • {complaint.supportCount} supporters
                         </p>
-                        <Badge variant={getStatusVariant(complaint.status)} className="mt-1">
-                          {complaint.status}
+                        <Badge variant={getStatusVariant(complaint.status || 'pending')} className="mt-1">
+                          {complaint.status || 'pending'}
                         </Badge>
                       </div>
                     </div>
@@ -168,7 +175,7 @@ export default function Home() {
             <CardContent className="p-6">
               <h3 className="text-lg font-semibold mb-4">Community Champions</h3>
               <div className="space-y-3">
-                {leaderboard?.slice(0, 5).map((leader: any, index: number) => (
+                {leaderboard?.slice(0, 5).map((leader, index: number) => (
                   <div key={leader.id} className="flex items-center space-x-3">
                     <div className={`flex-shrink-0 w-8 h-8 ${index === 0 ? 'bg-primary' : 'bg-secondary border border-border'} rounded-full flex items-center justify-center text-sm font-bold ${index === 0 ? 'text-primary-foreground' : 'text-secondary-foreground'}`}>
                       {index + 1}

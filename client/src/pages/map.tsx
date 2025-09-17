@@ -6,6 +6,7 @@ import Navigation from "@/components/navigation";
 import MapView from "@/components/map-view";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { ComplaintWithUser } from "@shared/schema";
 
 export default function Map() {
   const { toast } = useToast();
@@ -31,16 +32,16 @@ export default function Map() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
-  const { data: complaints = [], isLoading: complaintsLoading } = useQuery({
+  const { data: complaints = [], isLoading: complaintsLoading } = useQuery<ComplaintWithUser[]>({
     queryKey: ["/api/complaints", filters],
     enabled: !!isAuthenticated,
   });
 
-  const filteredComplaints = complaints.filter((complaint: any) => {
+  const filteredComplaints = complaints.filter((complaint) => {
     if (filters.status !== 'all' && complaint.status !== filters.status) return false;
     if (filters.category !== 'all' && complaint.category !== filters.category) return false;
     
-    if (filters.period !== 'all') {
+    if (filters.period !== 'all' && complaint.createdAt) {
       const createdAt = new Date(complaint.createdAt);
       const now = new Date();
       const daysDiff = (now.getTime() - createdAt.getTime()) / (1000 * 3600 * 24);
