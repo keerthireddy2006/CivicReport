@@ -1,6 +1,16 @@
-node_modules
-dist
-.DS_Store
-server/public
-vite.config.ts.*
-*.tar.gz
+# Replit files
+.replit
+replit.nix
+
+# Python cache
+_pycache_/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual envs
+.venv/
+env/
+
+# Node.js (if present)
+node_modules/
